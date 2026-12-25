@@ -1,0 +1,13 @@
+/target/
+/dist/
+/source.txt
+/capsule-x.txt
+/promptbox.log
+/diagnostic-*.png
+/*.exe
+/*.zip
+/*.tmp
+/.env
+/.env.*
+/.vscode/
+/.idea/
