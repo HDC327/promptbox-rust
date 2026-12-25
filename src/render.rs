@@ -103,7 +103,9 @@ impl Surface{
 impl Drop for Surface{fn drop(&mut self){unsafe{SelectObject(self.dc,self.old);for (_,font) in self.fonts.drain(){DeleteObject(font as HGDIOBJ);}DeleteObject(self.bmp as HGDIOBJ);DeleteDC(self.dc);}}}
 pub unsafe fn capsule(hover:bool)->Result<Surface,String>{
  let mut s=Surface::new(CAP_W,CAP_H)?;s.round(0,0,CAP_W,CAP_H,15.0,if hover{0x5b7595}else{0x465d7b});
- s.round(13,11,7,7,3.5,CYAN);s.text("AI 提示词",25,4,CAP_W-35,22,13,true,TEXT,false);Ok(s)
+ let label="AI 提示词";let text_w=s.measure(label,13,true).clamp(1,CAP_W-28);
+ let group_w=7+5+text_w;let x=(CAP_W-group_w)/2;
+ s.round(x,11,7,7,3.5,CYAN);s.text(label,x+12,4,text_w+2,22,13,true,TEXT,false);Ok(s)
 }
 pub unsafe fn panel(items:&[Prompt],stage:usize,scroll:usize,hover:Hit,busy:bool,status:&str)->Result<Surface,String>{
  let display=displayed(items,stage,scroll);let h=panel_height(display.len());let footer=h-FOOTER;let mut s=Surface::new(W,h)?;
@@ -133,6 +135,16 @@ pub unsafe fn panel(items:&[Prompt],stage:usize,scroll:usize,hover:Hit,busy:bool
 #[cfg(test)]
 mod layout_tests{
  use super::*;
+ #[test]fn capsule_group_is_visually_centered(){
+  for hover in [false,true]{
+   let mut surface=unsafe{capsule(hover).unwrap()};let mut min=CAP_W;let mut max=-1;
+   for (i,pixel) in surface.pixels().iter().enumerate(){
+    if (pixel>>8)&255>=170{let x=i as i32%CAP_W;min=min.min(x);max=max.max(x);}
+   }
+   let right=CAP_W-1-max;println!("hover={hover}; left={min}; right={right}");
+   assert!(max>=min&&(min-right).abs()<=2,"hover={hover}; left={min}; right={right}");
+  }
+ }
  fn test_lines(t:&str)->[String;2]{preview_lines(t,|s|s.chars().count()<=27)}
  #[test]fn footer_stays_bottom_for_each_stage(){for n in [0,1,3,6]{let d=(0..n).collect::<Vec<_>>();let y=panel_height(n)-FOOTER+25;assert_eq!(hit(80,y,&d),Hit::Tab(0));assert_eq!(hit(216,y,&d),Hit::Tab(1));assert_eq!(hit(351,y,&d),Hit::Tab(2));assert_eq!(hit(W-60,24,&d),Hit::Sync);}}
  #[test]fn preview_keeps_two_spaced_lines(){let text="中".repeat(80);let lines=test_lines(&text);assert!(!lines[0].is_empty());assert!(lines[1].ends_with('…'));}
