@@ -131,7 +131,7 @@ unsafe extern "system" fn wnd(h:HWND,m:u32,w:WPARAM,l:LPARAM)->LRESULT{
 }
 unsafe fn create_window(cls:&str,title:&str,w:i32,h:i32)->HWND{
  let instance=GetModuleHandleW(null());let class=wide(cls);
- let wc=WNDCLASSW{lpfnWndProc:Some(wnd),hInstance:instance,lpszClassName:class.as_ptr(),hCursor:LoadCursorW(null_mut(),IDC_ARROW),..std::mem::zeroed()};
+ let wc=WNDCLASSW{lpfnWndProc:Some(wnd),hInstance:instance,lpszClassName:class.as_ptr(),hCursor:LoadCursorW(null_mut(),IDC_ARROW),hIcon:LoadIconW(instance,101usize as *const u16),..std::mem::zeroed()};
  RegisterClassW(&wc);
  CreateWindowExW(WS_EX_LAYERED|WS_EX_TOPMOST|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,class.as_ptr(),wide(title).as_ptr(),WS_POPUP,0,0,w,h,null_mut(),null_mut(),instance,null())
 }

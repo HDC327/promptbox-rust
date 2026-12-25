@@ -47,6 +47,7 @@
 ## 设计
 
 - Rust + Win32/GDI 原生窗口，无 WebView、无 Node 运行时。
+- 内置多尺寸 H 应用图标，支持 Windows 文件资源管理器及快捷方式。
 - 深色悬浮面板、圆角抗锯齿、中文标点避头尾、两行预览。
 - 区分全屏与置顶截图遮罩，避免操作其他窗口时主动隐藏胶囊。
 - 只读 Git 拉取，缓存原子替换；不读取其他仓库文件、聊天记录或凭据明文。
@@ -54,7 +55,7 @@
 
 ## 从源码构建
 
-已在 Windows 11 x64 真机测试。需要 Rust MSVC 工具链。
+已在 Windows 11 x64 真机测试。需要 Rust MSVC 工具链和 Windows SDK（资源编译器 rc.exe，用于嵌入应用图标）。
 
 ```powershell
 cargo test --locked
